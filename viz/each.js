@@ -403,9 +403,13 @@ export function init(root) {
       }
       .each-meeting.is-immediate { transition: none; }
       @media (hover: hover) {
-        .each-meeting:hover { background: var(--link-hover); }
+        .each-meeting:hover {
+          color: var(--card);
+          background: var(--brand-blue);
+          background: color-mix(in srgb, var(--hse-blue) 65%, var(--link-hover));
+        }
       }
-      .each-meeting:active { background: var(--hse-blue-deep); }
+      .each-meeting:active { color: var(--card); background: var(--hse-blue-deep); }
       .each-meeting:focus-visible { outline: 2px solid var(--hse-blue); outline-offset: 3px; }
 
       @media (max-width: 860px) {
