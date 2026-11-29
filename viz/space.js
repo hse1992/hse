@@ -355,6 +355,10 @@ export function init(root) {
         cursor: grabbing;
       }
 
+      .space-card canvas.is-photo {
+        cursor: default;
+      }
+
       /* Название спутника и строка под ним стоят в самой сцене, у ее верхнего
          края: полосы над картинкой больше нет — картинка и есть экран. Шар
          встает в то, что осталось ниже (band() в коде), так что подпись на
@@ -1804,10 +1808,26 @@ export function init(root) {
   let steer = null;             // a turn the story asks for, see step()
   let frozen = false;           // ... and the stop it asks for after that
   let fling = 0;                // change of the turn per ms a flick leaves behind
+  let photoLocked = false;
   const TURN_PULL = 8;          // px: столько палец идет, прежде чем решить
 
   // За шар берется и курсор, и палец — каркасу это видно отсюда.
   canvas.classList.add('page-turns');
+
+  // The photograph keeps its framing. If the reader was already dragging
+  // when it arrived, release the pointer and discard the remaining momentum.
+  const lockPhoto = (locked) => {
+    photoLocked = locked;
+    canvas.classList.toggle('is-photo', locked);
+    // Keep page-turns: a horizontal swipe on the fixed picture must not be
+    // mistaken for a tap that advances the story.
+    if (!locked) return;
+    fling = 0;
+    const pointer = drag && drag.pointer;
+    drag = null;
+    canvas.classList.remove('is-dragging');
+    if (pointer != null && canvas.hasPointerCapture(pointer)) canvas.releasePointerCapture(pointer);
+  };
 
   // Рука взяла шар: история больше им не распоряжается.
   const take = (e) => {
@@ -1823,10 +1843,11 @@ export function init(root) {
 
   canvas.addEventListener('pointerdown', (e) => {
     clearCityHover();
+    if (photoLocked) return;
     const палец = e.pointerType !== 'mouse';
     if (!палец && e.button !== 0) return;
     if (!палец) e.preventDefault();
-    drag = { x: e.clientX, y: e.clientY, t: performance.now(), v: 0, ждет: палец };
+    drag = { x: e.clientX, y: e.clientY, t: performance.now(), v: 0, ждет: палец, pointer: e.pointerId };
     if (!палец) take(e);
   });
 
@@ -1991,6 +2012,7 @@ export function init(root) {
     // Поэтому шаг возвращается тут же, мигом, — тот же самый: открыть блок
     // дважды значит ровно то же, что открыть один раз.
     const was = shown;
+    lockPhoto(false);
     spin = START_SPIN;
     steer = null;
     // A flick of the hand carries the globe on and dies out in half a second —
@@ -2034,6 +2056,7 @@ export function init(root) {
   }
 
   function step(i) {
+    lockPhoto(i >= HOLD);
     if (i > 1) hintPassed = true;
     const jumped = i !== shown + 1 && shown !== -1;
     const instant = still || shown === -1 || jumped;
