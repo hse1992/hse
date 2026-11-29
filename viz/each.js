@@ -372,9 +372,12 @@ export function init(root) {
         justify-content: center;
         width: max-content;
         max-width: 100%;
-        min-height: 44px;
-        margin: 18px auto 0;
-        color: var(--hse-blue);
+        min-height: 50px;
+        margin: 32px auto 0;
+        padding: 12px 24px;
+        border-radius: var(--r-btn);
+        color: var(--card);
+        background: var(--hse-blue);
         font-family: 'HSE Sans', sans-serif;
         font-size: 17px;
         font-weight: 600;
@@ -389,9 +392,6 @@ export function init(root) {
 
       .each-meeting-content { min-width: 0; }
       .each-meeting-label {
-        text-decoration: underline;
-        text-decoration-thickness: 1px;
-        text-underline-offset: 3px;
         overflow-wrap: break-word;
       }
       .each-meeting-tail { white-space: nowrap; }
@@ -404,8 +404,10 @@ export function init(root) {
         transition-delay: 0s;
       }
       .each-meeting.is-immediate { transition: none; }
-      .each-meeting:hover { color: var(--link-hover); }
-      .each-meeting:active { color: var(--hse-blue-deep); }
+      @media (hover: hover) {
+        .each-meeting:hover { background: var(--link-hover); }
+      }
+      .each-meeting:active { background: var(--hse-blue-deep); }
       .each-meeting:focus-visible { outline: 2px solid var(--hse-blue); outline-offset: 3px; }
 
       @media (max-width: 860px) {
@@ -445,7 +447,7 @@ export function init(root) {
 
         .each-you { font-size: 1.375rem; }
         .each-why { font-size: 0.9375rem; }
-        .each-meeting { min-height: 48px; margin-top: 12px; font-size: 16px; line-height: 22px; }
+        .each-meeting { min-height: 48px; margin-top: 24px; padding: 12px 18px; font-size: 16px; line-height: 22px; }
         .each-scene.each-ending { overflow-x: clip; overflow-y: visible; }
 
         /* The shot stays a shot on a phone too: the corners of the viewfinder
@@ -493,7 +495,7 @@ export function init(root) {
             <div class="each-you">Это ты</div>
             <div class="each-why">Потому что для Вышки важен каждый</div>
           </div>
-          <a class="each-meeting" data-el="meeting" href="https://www.hse.ru/announcements/" aria-hidden="true" inert tabindex="-1"><span class="each-meeting-content"><span class="each-meeting-label">Выбрать встречу в </span><span class="each-meeting-tail"><span class="each-meeting-label">Вышке</span><span class="each-meeting-arrow" aria-hidden="true">→</span></span></span></a>
+          <a class="each-meeting" data-el="meeting" href="https://www.hse.ru/announcements/" target="_blank" rel="noopener" aria-hidden="true" inert tabindex="-1"><span class="each-meeting-content"><span class="each-meeting-label">Выбрать встречу в </span><span class="each-meeting-tail"><span class="each-meeting-label">Вышке</span><span class="each-meeting-arrow" aria-hidden="true">→</span></span></span></a>
         </div>
       </div>
     </div>
@@ -838,7 +840,7 @@ export function init(root) {
         const header = host.querySelector('.viz-header h2');
         const headerBottom = header ? header.getBoundingClientRect().bottom - sectionTop : 0;
         const bottom = stageTop + top + numH + gap + meeting.offsetTop + meeting.offsetHeight;
-        const room = Math.max(0, stageTop + top - headerBottom - 12);
+        const room = Math.max(0, stageTop + top - headerBottom - 6);
         top -= Math.min(room, Math.max(0, bottom - vh + 8));
       }
     }
