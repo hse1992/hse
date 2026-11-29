@@ -121,6 +121,14 @@ export function init(root) {
         overflow: hidden;
       }
 
+      /* The finished caption and its link may extend below the original
+         picture. The rest of the scene keeps its original clipping. */
+      .each-stage.is-shaping { overflow: visible; }
+      .each-scene.each-ending {
+        overflow: visible;
+        margin-bottom: var(--each-tail, 0px);
+      }
+
       .each-tile {
         position: absolute;
         left: 0;
@@ -140,6 +148,7 @@ export function init(root) {
       .each-digit {
         will-change: auto;
       }
+      .each-sum { z-index: 1; }
 
       /* The card is the print the photograph is on, and it goes with the rest
          of the frame: by the time the one is told what it is, there is nothing
@@ -314,6 +323,7 @@ export function init(root) {
       .each-line.is-on {
         opacity: 1;
       }
+      .each-line.is-immediate { transition: none; }
 
       /* And the heading of the section steps aside: from here on the screen
          belongs to a single figure. It only fades — taking it out of the flow
@@ -356,6 +366,48 @@ export function init(root) {
         color: var(--text-secondary);
       }
 
+      .each-meeting {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: max-content;
+        max-width: 100%;
+        min-height: 44px;
+        margin: 18px auto 0;
+        color: var(--hse-blue);
+        font-family: 'HSE Sans', sans-serif;
+        font-size: 17px;
+        font-weight: 600;
+        line-height: 23px;
+        text-decoration: none;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+                    visibility 0s linear 200ms;
+      }
+
+      .each-meeting-content { min-width: 0; }
+      .each-meeting-label {
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+        overflow-wrap: break-word;
+      }
+      .each-meeting-tail { white-space: nowrap; }
+      .each-meeting-arrow { margin-left: 8px; }
+
+      .each-meeting.is-visible {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition-delay: 0s;
+      }
+      .each-meeting.is-immediate { transition: none; }
+      .each-meeting:hover { color: var(--link-hover); }
+      .each-meeting:active { color: var(--hse-blue-deep); }
+      .each-meeting:focus-visible { outline: 2px solid var(--hse-blue); outline-offset: 3px; }
+
       @media (max-width: 860px) {
         /* The turn of the whole page happened here on one screen: the board,
            the one and the answer all at once, and the reader scrolled past
@@ -393,6 +445,8 @@ export function init(root) {
 
         .each-you { font-size: 1.375rem; }
         .each-why { font-size: 0.9375rem; }
+        .each-meeting { min-height: 48px; margin-top: 12px; font-size: 16px; line-height: 22px; }
+        .each-scene.each-ending { overflow-x: clip; overflow-y: visible; }
 
         /* The shot stays a shot on a phone too: the corners of the viewfinder
            and the satellite's caption along the edges, only smaller — the card
@@ -434,9 +488,12 @@ export function init(root) {
           <div class="each-meta bl" data-el="metaBottom"><span>${PRINT}</span></div>
           <div class="each-meta br"><span>кадр 1</span></div>
         </div>
-        <div class="each-line each-end" data-el="end">
-          <div class="each-you">Это ты</div>
-          <div class="each-why">Потому что для Вышки важен каждый</div>
+        <div class="each-line each-end" data-el="end" aria-hidden="true">
+          <div class="each-answer" data-el="answer">
+            <div class="each-you">Это ты</div>
+            <div class="each-why">Потому что для Вышки важен каждый</div>
+          </div>
+          <a class="each-meeting" data-el="meeting" href="https://www.hse.ru/announcements/" aria-hidden="true" inert tabindex="-1"><span class="each-meeting-content"><span class="each-meeting-label">Выбрать встречу в </span><span class="each-meeting-tail"><span class="each-meeting-label">Вышке</span><span class="each-meeting-arrow" aria-hidden="true">→</span></span></span></a>
         </div>
       </div>
     </div>
@@ -445,6 +502,7 @@ export function init(root) {
   const $ = (name) => root.querySelector(`[data-el="${name}"]`);
   const stage = $('stage');
   const card = root.querySelector('.each-card');
+  const meeting = $('meeting');
 
   // The heading of this section — the shell draws it, but the scene sends it
   // away and puts its own line in its place.
@@ -501,10 +559,9 @@ export function init(root) {
   const sum = document.createElement('div');
   sum.className = 'each-tile each-sum';
   sum.style.color = INK.ink;
-  // В статичном финале диктор читает число перед «Это ты»; скрытые цифры
-  // фотографии при этом не повторяют все предыдущие показатели.
-  if (still) stage.insertBefore(sum, $('end'));
-  else stage.appendChild(sum);
+  sum.setAttribute('aria-hidden', 'true');
+  // Порядок чтения совпадает с композицией: единица, подписи, ссылка.
+  stage.insertBefore(sum, $('end'));
 
   // The board is in colour while it is the point of the screen, and grey from
   // the moment the question is asked over it.
@@ -524,7 +581,11 @@ export function init(root) {
 
   // ---------- The lines ----------
   const lines = { turn, end: $('end') };
-  const say = (name) => Object.keys(lines).forEach((k) => lines[k].classList.toggle('is-on', k === name));
+  const say = (name) => {
+    Object.keys(lines).forEach((k) => lines[k].classList.toggle('is-on', k === name));
+    if (name === 'end') lines.end.removeAttribute('aria-hidden');
+    else lines.end.setAttribute('aria-hidden', 'true');
+  };
 
   // ---------- Measuring ----------
   // Every figure is read once at a reference size. Type is linear in its size,
@@ -734,7 +795,8 @@ export function init(root) {
 
     // How much room the answer takes along the bottom edge. Measured, not
     // guessed: on a narrow screen it runs to two rows.
-    const endH = lines.end.offsetHeight;
+    // Ссылку измеряем отдельно: она не меняет место единицы и двух подписей.
+    const endH = $('answer').offsetHeight;
 
     // The middle is sized for the longest thing it ever says — the whole sum —
     // and keeps that size all the way down to the one.
@@ -766,6 +828,19 @@ export function init(root) {
       const stuck = (parseFloat(cs.top) || 0) + (parseFloat(cs.paddingTop) || 0);
       const vh = document.documentElement.clientHeight || window.innerHeight;
       top = Math.max(0, Math.min(h - block, (vh - block) / 2 - stuck));
+
+      // На коротком экране спокойного режима над сценой остается заголовок.
+      // Если ссылка не влезает в окно, поднимаем всю композицию только на
+      // свободное место между единицей и заголовком, не уменьшая текст.
+      if (still) {
+        const sectionTop = host.getBoundingClientRect().top;
+        const stageTop = stage.getBoundingClientRect().top - sectionTop;
+        const header = host.querySelector('.viz-header h2');
+        const headerBottom = header ? header.getBoundingClientRect().bottom - sectionTop : 0;
+        const bottom = stageTop + top + numH + gap + meeting.offsetTop + meeting.offsetHeight;
+        const room = Math.max(0, stageTop + top - headerBottom - 12);
+        top -= Math.min(room, Math.max(0, bottom - vh + 8));
+      }
     }
 
     const seat = { cx: big[0].cx, cy: top + numH / 2, h: numH, num: big[0].num };
@@ -804,6 +879,19 @@ export function init(root) {
     // Measured against the board the figures are actually standing on, so that
     // every point of the shape takes the figure already nearest to it.
     L.shape = fillOf(narrow.matches ? L.poster : L.board, seat);
+
+    // Если подписи или ссылка не помещаются в старую карточку, подвалу нужно
+    // дополнительное место. Считаем его при раскладке, а не при прокрутке;
+    // сама карточка, единица и подписи при этом не уменьшаются.
+    const footer = document.querySelector('.page-footer');
+    const footerPad = footer ? parseFloat(getComputedStyle(footer).paddingTop) || 0 : 0;
+    const tail = narrow.matches
+      ? (parseFloat(getComputedStyle(card).paddingBottom) || 0)
+        + (parseFloat(getComputedStyle(host).paddingBottom) || 0) + footerPad
+      : Math.max(0, host.getBoundingClientRect().bottom - stage.getBoundingClientRect().bottom) + footerPad;
+    const spill = L.endTop + meeting.offsetTop + meeting.offsetHeight - h;
+    const extra = Math.max(0, Math.ceil(spill + 24 - tail));
+    host.style.setProperty('--each-tail', `${extra}px`);
   }
 
   // ---------- The shape of the one ----------
@@ -986,6 +1074,8 @@ export function init(root) {
       + ' color 620ms ease';
     sum.style.transform = `translate(${at.cx}px, ${at.cy}px) translate(-50%, -50%) scale(${scale})`;
     sum.style.opacity = show ? '1' : '0';
+    if (show) sum.removeAttribute('aria-hidden');
+    else sum.setAttribute('aria-hidden', 'true');
   }
 
   const apply = (targets, opts) => move(tiles, targets, opts);
@@ -1013,6 +1103,29 @@ export function init(root) {
 
   // ---------- The scene ----------
   const timers = [];
+  let finishedOnce = false;
+  let meetingWait = 0;
+  const hideMeeting = () => {
+    clearTimeout(meetingWait);
+    meetingWait = 0;
+    meeting.classList.remove('is-visible', 'is-immediate');
+    meeting.inert = true;
+    meeting.setAttribute('aria-hidden', 'true');
+    meeting.tabIndex = -1;
+  };
+  const showMeeting = (immediate = false) => {
+    clearTimeout(meetingWait);
+    meetingWait = 0;
+    meeting.classList.toggle('is-immediate', immediate);
+    meeting.classList.add('is-visible');
+    meeting.inert = false;
+    meeting.removeAttribute('aria-hidden');
+    meeting.removeAttribute('tabindex');
+  };
+  const waitForMeeting = () => {
+    clearTimeout(meetingWait);
+    meetingWait = setTimeout(() => showMeeting(), 200);
+  };
   // Пока финал складывается, кнопки подвала ждут: на телефоне страница
   // листается свободно, и читатель, промахнувший единицу одним движением,
   // видел «Прочитать сначала» раньше, чем «Это ты». Листать при этом никто
@@ -1064,6 +1177,11 @@ export function init(root) {
     $('hud').classList.toggle('is-gone', !on);
     card.classList.toggle('is-bare', !on);
     stage.classList.toggle('is-shaping', !on);
+    host.classList.toggle('each-ending', !on);
+    tiles.forEach(({ el }) => {
+      if (on && !still) el.removeAttribute('aria-hidden');
+      else el.setAttribute('aria-hidden', 'true');
+    });
   }
 
   // The last composition, with nothing playing: the one and the two lines
@@ -1083,7 +1201,9 @@ export function init(root) {
     apply(tiles.map(() => null), { dur: 0 });
     noDigits();
     placeSum(L.end[0], { dur: 0, text: '1', color: HSE, scale: 1 });
+    lines.end.classList.add('is-immediate');
     say('end');
+    if (still || !meetingWait) showMeeting(true);
   }
 
   // Куда летит цифра. Без места она не остается — но если раскладка все же
@@ -1092,6 +1212,8 @@ export function init(root) {
 
   function finish(onDone) {
     if (still) { settled(); onDone(); return; }
+    hideMeeting();
+    lines.end.classList.remove('is-immediate');
     turning(true);
 
     // On a wide screen the question stands where the heading was and can stay
@@ -1138,7 +1260,9 @@ export function init(root) {
 
       later(() => {
         turning(false);
+        finishedOnce = true;
         onDone();
+        waitForMeeting();
       }, BECOME);
     }, GATHER + LOOK);
   }
@@ -1155,6 +1279,8 @@ export function init(root) {
   let phoneStage = -1;
 
   function phoneBoard() {
+    hideMeeting();
+    lines.end.classList.remove('is-immediate');
     hush(false);
     paint(false);
     photo(true);
@@ -1168,6 +1294,8 @@ export function init(root) {
   // it is read over the board itself, so the board also gives way: grey alone
   // left two things of equal weight on one small card.
   function phoneAsk() {
+    hideMeeting();
+    lines.end.classList.remove('is-immediate');
     hush(false);
     paint(true);
     photo(true);
@@ -1182,6 +1310,8 @@ export function init(root) {
   // back as it ended instead of playing it again.
   function phoneOne() {
     if (done) { settled(); return; }
+    // Возврат к уже собранной единице восстанавливает ее и ссылку сразу.
+    if (finishedOnce) { done = true; settled(); showMeeting(true); return; }
     finish(() => { done = true; });
   }
 
@@ -1238,6 +1368,8 @@ export function init(root) {
     // would be played to nobody — and a reader quick on the wheel would catch
     // it half filled. The block fading in brings it whole.
     if (i === 0 || i === 1) {
+      hideMeeting();
+      lines.end.classList.remove('is-immediate');
       // The question turns up the moment the reader gets to it: on a delay it
       // is missed by anyone scrolling quickly through this screen. It arrives
       // in the place of the heading, and the board goes grey under it.
@@ -1286,6 +1418,8 @@ export function init(root) {
   }
 
   onResize(stage, () => { relayout(); replay(); });
+  onResize($('answer'), () => { relayout(); replay(); });
+  onResize(meeting, () => { relayout(); replay(); });
 
   // Only the phone reads by scrolling; on a wide screen this never fires a
   // thing. Answered on the next frame, like every other measurement here.
@@ -1293,8 +1427,22 @@ export function init(root) {
   window.addEventListener('scroll', () => {
     if (still || !narrow.matches || asked) return;
     asked = true;
-    requestAnimationFrame(() => { asked = false; if (L) phone(false); });
+    requestAnimationFrame(() => {
+      asked = false;
+      // «Прочитать сначала» и возврат на обложку действительно начинают
+      // историю заново, в том числе сборку единицы в финале.
+      const cover = document.querySelector('.page-header');
+      if (cover && cover.getBoundingClientRect().bottom >= window.innerHeight * 0.5) finishedOnce = false;
+      if (L) phone(false);
+    });
   }, { passive: true });
+  const replayButton = document.querySelector('.page-replay');
+  if (replayButton) replayButton.addEventListener('click', () => {
+    const box = host.getBoundingClientRect();
+    if (box.top < window.innerHeight && box.bottom > 0) finishedOnce = false;
+  });
+  const restartButton = document.querySelector('[data-el="again"]');
+  if (restartButton) restartButton.addEventListener('click', () => { finishedOnce = false; });
   narrow.addEventListener('change', () => { relayout(); replay(); });
 
   // How far the next of the three states is, for the button the shell puts in
@@ -1332,8 +1480,8 @@ export function init(root) {
       clearLater();
       if (!L) relayout();
       if (still) { done = true; settled(); return; }
-      if (narrow.matches) { phone(true); return; }
-      if (i >= 2) { done = true; settled(); return; }
+      if (narrow.matches) { phone(true); if (done && phoneStage === 2) showMeeting(true); return; }
+      if (i >= 2) { done = true; settled(); showMeeting(true); return; }
       play(i, true);
     },
     // The closing beat runs some five seconds, far longer than the shell will
