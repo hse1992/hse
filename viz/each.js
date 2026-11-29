@@ -7,6 +7,7 @@
 
 import { CITIES, LYCEUM, STAFF, STUDENTS, FOREIGN, FOREIGN_ROUND, HSE_TOTAL, ADMITTED, AREA_TOTAL } from '../data/hse.js';
 import { COUNTRIES } from '../data/countries.js';
+import { REPRESENTATIONS } from '../data/representations.js';
 import { ORBIT_KM, INCLINE, SATELLITES } from '../data/satellites.js';
 import { nf, dec, plural } from '../lib/format.js';
 import { onResize } from '../lib/ui.js';
@@ -81,7 +82,7 @@ export function init(root) {
     fig(LYCEUM, 0.75, of(LYCEUM, 'лицеист', 'лицеиста', 'лицеистов')),
     fig(ADMITTED, 1.2, of(ADMITTED, 'первокурсник', 'первокурсника', 'первокурсников')),
     fig(COUNTRIES.length, 0.9, of(COUNTRIES.length, 'страна', 'страны', 'стран')),
-    fig(FOREIGN, 0.85, of(FOREIGN_ROUND, 'иностранец', 'иностранца', 'иностранцев'), `~${nf(FOREIGN_ROUND)}`),
+    fig(FOREIGN, 0.85, of(FOREIGN_ROUND, 'иностранец', 'иностранца', 'иностранцев'), nf(FOREIGN_ROUND)),
     fig(BUILDINGS, 1.05, of(BUILDINGS, 'здание', 'здания', 'зданий')),
     fig(AREA_TOTAL, 1.35, 'м² площади'),
     fig(AREA_STUDY, 0.85, 'м² для учебы'),
@@ -89,6 +90,8 @@ export function init(root) {
     fig(SATELLITES.length, 1.0, of(SATELLITES.length, 'спутник', 'спутника', 'спутников')),
     // The campuses themselves, just before what each of them holds.
     fig(CITIES.length, 1.0, of(CITIES.length, 'кампус', 'кампуса', 'кампусов')),
+    fig(REPRESENTATIONS.length, 0.9, of(REPRESENTATIONS.length,
+      'зарубежное представительство', 'зарубежных представительства', 'зарубежных представительств')),
     fig(cityOf('msk').students, 1.1, students('msk', 'в Москве')),
     fig(cityOf('spb').students, 0.75, students('spb', 'в Санкт-Петербурге')),
     fig(cityOf('nn').students, 0.7, students('nn', 'в Нижнем Новгороде')),

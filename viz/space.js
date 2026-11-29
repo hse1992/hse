@@ -10,6 +10,7 @@ import { mountCanvas, onResize, stepAhead } from '../lib/ui.js';
 import { loadMark } from '../lib/hse-mark.js';
 import { CITIES } from '../data/hse.js';
 import { LAND } from '../data/earth.js';
+import { REPRESENTATIONS } from '../data/representations.js';
 import { ORBIT_KM, INCLINE, SATELLITES } from '../data/satellites.js';
 import { meta } from './space.meta.js';
 
@@ -29,12 +30,8 @@ const CITY_AT = {
   perm: [58.01, 56.25, 'Кампус в Перми']
 };
 
-// Other HSE locations belong on the globe, not in the four-campus totals.
-const OTHER_CITY_AT = [
-  [28.61, 77.21, 'Представительство в г. Дели'],
-  [24.45, 54.38, 'Представительство в г. Абу-Даби'],
-  [-7.26, 112.75, 'Представительство в г. Сурабая']
-];
+// These two representations are on the visible side in the original shot.
+const PHOTO_REPRESENTATIONS = REPRESENTATIONS.slice(0, 2); // Delhi, Abu Dhabi
 
 // The middle of the four: the marks all stand the way the ground lies there,
 // so that they stay parallel to one another.
@@ -1385,7 +1382,7 @@ export function init(root) {
         const at = CITY_AT[city.key];
         if (at) drawMark(at, true);
       });
-      OTHER_CITY_AT.forEach((at) => drawMark(at, false));
+      REPRESENTATIONS.forEach((at) => drawMark(at, false));
     }
 
     // A ball, not a disc: the light comes from up and to the left and the
@@ -1480,11 +1477,11 @@ export function init(root) {
   // of sight, not a beam; the white of the picture itself belongs to the
   // flash. The patch lies flat on the planet, so it is squashed the way the
   // ground there is turned from us.
-  function drawView(p, g, angle, a) {
+  function drawView(p, g, angle, a, size = 0.17) {
     const lx = p.x + Math.cos(angle) * 5.4 * S, ly = p.y + Math.sin(angle) * 5.4 * S;
-    // Wide enough to take in all four campuses at once — that is the picture
-    // the whole block has been going towards.
-    const half = Math.max(7 * S, R * 0.17);
+    // The default covers the four campuses; each representation gets a
+    // smaller footprint of its own.
+    const half = Math.max(7 * S, R * size);
     const dx = g.x - CX, dy = g.y - CY;
     const out = Math.hypot(dx, dy) || 1;
     const ux = dx / out, uy = dy / out;                  // away from the middle of the disc
@@ -1691,7 +1688,14 @@ export function init(root) {
       // отрицательный и затвора еще нет.
       const since = sat.shot === null ? -1 : clock - sat.shot;
       const taking = since < 0 ? 0 : Math.max(0, 1 - since / 500);
-      if (aimed > 0 && !hidden(p)) drawView(p, under, angle, aimed * (1 + taking));
+      if (aimed > 0 && !hidden(p)) {
+        const view = aimed * (1 + taking);
+        drawView(p, under, angle, view);
+        PHOTO_REPRESENTATIONS.forEach(([lat, lon]) => {
+          const place = put(lat, lon - spin, R);
+          if (place.z > 0) drawView(p, place, angle, view * Math.min(1, place.z / 0.14), 0.065);
+        });
+      }
       drawBody(p.x, p.y, angle, away * (1 - dying), aimed);
       if (since >= 0 && !hidden(p)) drawGlint(p, angle, since);
       if (!dying) names.push({ sat, x: p.x, y: p.y, alpha: hidden(p) ? 0.45 : 1 });
