@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="styles/fonts.css" />
 <link rel="stylesheet" href="styles/tokens.css" />
 <!-- Версия обновляется вместе с общими стилями, чтобы браузер не держал старые. -->
-<link rel="stylesheet" href="styles/layout.css?v=2" />
+<link rel="stylesheet" href="styles/layout.css?v=4" />
 <script>
   // Страница перечитывается после смены раскладки (keep() в lib/stepper.js) и
   // сейчас поедет на место читателя. До того она спрятана — иначе мелькнула
@@ -139,8 +139,8 @@
   // обновления страницы. При изменении файла меняется и его v.
   import * as metro from './viz/metro.js?v=2';
   import * as stadium from './viz/stadium.js?v=2';
-  import * as world from './viz/world.js?v=4';
-  import * as area from './viz/area.js?v=2';
+  import * as world from './viz/world.js?v=5';
+  import * as area from './viz/area.js?v=3';
   import * as study from './viz/study.js';
   import * as professions from './viz/professions.js?v=5';
   // Две дальние главы грузятся не со страницей, а по требованию: их код —
@@ -151,14 +151,14 @@
   // и build() ниже.
   import { meta as spaceMeta } from './viz/space.meta.js';
   import { meta as eachMeta } from './viz/each.meta.js';
-  const space = { meta: spaceMeta, load: () => import('./viz/space.js?v=2') };
-  const each = { meta: eachMeta, load: () => import('./viz/each.js?v=3') };
-  import { mountProgress, introRunner, mountTitleMark, mountWindowSize } from './lib/page.js';
+  const space = { meta: spaceMeta, load: () => import('./viz/space.js?v=3') };
+  const each = { meta: eachMeta, load: () => import('./viz/each.js?v=4') };
+  import { mountProgress, introRunner, mountTitleMark, mountWindowSize } from './lib/page.js?v=1';
   import { nameSwitches } from './lib/ui.js';
   // Сверяем версию данных до сборки страницы. Старый файл без этого экспорта
   // или с другим номером запускает восстановление из кэша через <head>.
   import { DATA_REVISION } from './data/hse.js';
-  import { mountStepper } from './lib/stepper.js?v=1';
+  import { mountStepper } from './lib/stepper.js?v=3';
   import { bindShortWords, keepBound } from './lib/typo.js';
 
   // Every visualisation on the page, in the order it appears.
@@ -341,6 +341,10 @@
         const moved = ref.section.getBoundingClientRect().top - was;
         if (Math.abs(moved) > 0.5) window.scrollBy(0, moved);
       }
+      // Каркас с уменьшением движения может ждать именно эту главу или главу
+      // перед ней после перехода из оглавления. Дать ему поправить место,
+      // когда отложенный блок действительно вырос.
+      section.dispatchEvent(new CustomEvent('story:built', { bubbles: true }));
     };
     return entry;
   });
@@ -408,15 +412,66 @@
     // вернулся и увидел сразу ее итог.
     replay: document.querySelector('.page-replay')
   });
-  // The progress bar doubles as the way back: a click on a block goes there,
-  // and the narrow slot at its head returns to the title screen.
-  // Прыжок по полоске: код раздела, куда идут, и всех до него (их прыжок
-  // собирает по дороге) начинает грузиться сразу, а не когда до них дойдет.
-  const jump = (i, ...rest) => {
-    plan.slice(0, i + 1).forEach((e) => e.fetch());
-    return story.toBlock(i, ...rest);
+  // Выбор в оглавлении — один прямой переход. Пока код цели приходит,
+  // остается текущая сцена; более новый выбор отменяет ожидание старого.
+  let navigation = 0;
+  let waitingForChapter = false;
+  const jump = (i, { keyboard = false, origin = null } = {}) => {
+    const entry = plan[i];
+    if (!entry || !story.toBlock) return;
+    const mine = ++navigation;
+    waitingForChapter = false;
+    if (story.cancelNavigation) story.cancelNavigation();
+    progress.pending(-1);
+    const arrive = () => {
+      if (mine !== navigation) return;
+      waitingForChapter = false;
+      entry.build();
+      progress.pending(-1);
+      const focus = () => {
+        if (!keyboard || mine !== navigation) return;
+        // Пока раздел загружался, читатель мог перевести фокус сам.
+        if (document.activeElement !== origin && document.activeElement !== document.body) return;
+        const head = entry.section.querySelector('.viz-header h2');
+        if (head) { head.tabIndex = -1; head.focus({ preventScroll: true }); }
+      };
+      progress.instant(() => story.toBlock(i, { jump: true, instant: true, land: focus }));
+      // Широкий и спокойный режим не используют land; два кадра дают узкому
+      // перенести заголовок вместе со сценой до того, как он получит фокус.
+      if (keyboard) requestAnimationFrame(() => requestAnimationFrame(focus));
+    };
+    if (MODULES[i].init) arrive();
+    else {
+      waitingForChapter = true;
+      progress.pending(i);
+      codeOf(MODULES[i]).then(arrive, (err) => {
+        if (mine !== navigation || stale(err)) return;
+        waitingForChapter = false;
+        progress.failed(i);
+      });
+    }
   };
-  progress.pick(story.toBlock ? jump : story.toBlock, story.rewind);
+  const goHome = () => {
+    navigation += 1;
+    waitingForChapter = false;
+    if (story.cancelNavigation) story.cancelNavigation();
+    progress.pending(-1);
+    progress.instant(() => story.rewind({ instant: true }));
+  };
+  progress.pick(jump, goHome);
+  // Если во время загрузки читатель сам продолжил листать историю, поздний
+  // ответ сети уже не должен неожиданно переносить его в другую главу.
+  const cancelWaiting = (event) => {
+    if (!waitingForChapter || event.target.closest?.('.page-sheet')) return;
+    waitingForChapter = false;
+    navigation += 1;
+    progress.pending(-1);
+  };
+  ['wheel', 'touchmove'].forEach((type) =>
+    document.addEventListener(type, cancelWaiting, { passive: true, capture: true }));
+  document.addEventListener('keydown', (event) => {
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'].includes(event.key)) cancelWaiting(event);
+  }, true);
 
   // Ссылки внутри разделов, ведущие в другой раздел (`data-go="space"`), —
   // тот же ход, что и выбор в полоске сверху: toBlock каркаса. Поэтому
@@ -424,19 +479,14 @@
   // после полоски. Адрес у ссылки настоящий (#space) — на случай, если
   // скрипт не дошел, — но по нему страница не прыгает: прыжок мимо машины
   // чтения оставил бы ее думать, что читатель все еще наверху. Фокус уходит
-  // на заголовок раздела, куда пришли, — экран при этом не трогается.
+  // на заголовок раздела при выборе с клавиатуры; касанию фокус не мешает.
   document.addEventListener('click', (e) => {
     const link = e.target.closest && e.target.closest('a[data-go]');
     if (!link || !story.toBlock) return;
     const i = MODULES.findIndex((m) => m.meta.id === link.dataset.go);
     if (i < 0) return;
     e.preventDefault();
-    jump(i);
-    const head = plan[i].section.querySelector('.viz-header h2');
-    if (head) {
-      head.tabIndex = -1;
-      head.focus({ preventScroll: true });
-    }
+    jump(i, { keyboard: e.detail === 0, origin: link });
   });
 
   // Кнопка на обложке. Делает ровно то же, что первое движение колеса или
@@ -474,13 +524,7 @@
       const head = document.querySelector('.page-header').getBoundingClientRect();
       if (head.bottom < window.innerHeight * 0.5) return;
       went = now;
-      if (story.toBlock) { document.dispatchEvent(new CustomEvent('story:next')); return; }
-      // При «меньше движения» на широком экране машины чтения нет вовсе:
-      // страница собрана целиком и листается как обычная, и просьбу идти
-      // дальше слушать некому. Везем сами — и сразу, без дороги: читатель
-      // просил меньше движения, а не другую дорогу.
-      const first = page.querySelector('.viz-section');
-      if (first) window.scrollTo(0, first.offsetTop);
+      document.dispatchEvent(new CustomEvent('story:next'));
     });
   }
 

@@ -454,6 +454,7 @@ export function init(root) {
 
   const turn = document.createElement('div');
   turn.className = 'each-turn';
+  if (still) turn.setAttribute('aria-hidden', 'true');
   turn.innerHTML = 'Но несмотря на весь масштаб Вышки и количество показателей, есть '
     + '<span class="each-mark">одна самая главная цифра</span>';
   // On a wide screen the question comes up in the place of the heading. On a
@@ -467,6 +468,7 @@ export function init(root) {
   const tiles = FIGURES.map((f) => {
     const el = document.createElement('div');
     el.className = 'each-tile';
+    if (still) el.setAttribute('aria-hidden', 'true');
     el.innerHTML = markup(f);
     el.style.color = INK[f.c];
     stage.appendChild(el);
@@ -499,7 +501,10 @@ export function init(root) {
   const sum = document.createElement('div');
   sum.className = 'each-tile each-sum';
   sum.style.color = INK.ink;
-  stage.appendChild(sum);
+  // В статичном финале диктор читает число перед «Это ты»; скрытые цифры
+  // фотографии при этом не повторяют все предыдущие показатели.
+  if (still) stage.insertBefore(sum, $('end'));
+  else stage.appendChild(sum);
 
   // The board is in colour while it is the point of the screen, and grey from
   // the moment the question is asked over it.
@@ -1216,6 +1221,7 @@ export function init(root) {
   // through it to get the same screen back.
   function settle() {
     clearLater();
+    if (still) { settled(); return; }
     if (narrow.matches) { phone(true); return; }
     settled();
   }
@@ -1224,6 +1230,7 @@ export function init(root) {
     clearLater();
     done = false;
     if (!L) relayout();
+    if (still) { done = true; settled(); return; }
     if (narrow.matches) { phone(true); return; }
 
     // The whole board at once. It is put up without an arrival of its own: the
@@ -1284,7 +1291,7 @@ export function init(root) {
   // thing. Answered on the next frame, like every other measurement here.
   let asked = false;
   window.addEventListener('scroll', () => {
-    if (!narrow.matches || asked) return;
+    if (still || !narrow.matches || asked) return;
     asked = true;
     requestAnimationFrame(() => { asked = false; if (L) phone(false); });
   }, { passive: true });
@@ -1324,6 +1331,7 @@ export function init(root) {
       shown = i;
       clearLater();
       if (!L) relayout();
+      if (still) { done = true; settled(); return; }
       if (narrow.matches) { phone(true); return; }
       if (i >= 2) { done = true; settled(); return; }
       play(i, true);

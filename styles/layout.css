@@ -85,9 +85,38 @@ button { font-family: inherit; }
   transition: height 160ms ease;
 }
 
+.page-chapters { display: none; }
+
+.page-progress-wait {
+  position: absolute;
+  top: 14px;
+  right: 12px;
+  max-width: min(280px, calc(100vw - 24px));
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  pointer-events: none;
+}
+.page-progress-wait[hidden] { display: none; }
+
 @media (hover: hover) {
   .page-progress:hover {
     height: 9px;
+  }
+}
+
+@media (min-width: 861px) {
+  .page-progress:focus-within .page-progress-slot:enabled .page-progress-name { opacity: 1; }
+  .page-progress-slot:focus-visible .page-progress-name {
+    z-index: 2;
+    max-width: none;
+    overflow: visible;
+    background: var(--hint-veil);
+    color: var(--text);
   }
 }
 
@@ -251,6 +280,10 @@ button { font-family: inherit; }
   .page-progress .page-progress-home:enabled:hover .page-progress-name {
     opacity: 1;
   }
+
+  .page-progress:focus-within .page-progress-home:focus-visible .page-progress-name {
+    opacity: 1;
+  }
 }
 
 /* Where the reader is, in words. Comes up as a block starts, goes once they
@@ -295,8 +328,8 @@ button { font-family: inherit; }
   }
 }
 
-/* Nothing to point at on a touch screen. */
-@media (hover: none) {
+/* На телефоне имена открываются отдельной кнопкой. */
+@media (max-width: 860px) {
   .page-progress-name { display: none; }
 }
 
@@ -337,8 +370,13 @@ button { font-family: inherit; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .page-progress, .page-progress-name, .page-progress-slot::before,
   .page-progress-slot i { transition: none; }
 }
+
+/* A direct chapter choice updates the fill in the same frame as its screen. */
+.page-progress.is-jumping .page-progress-slot::before,
+.page-progress.is-jumping .page-progress-slot i { transition: none; }
 
 /* ---------- Page header ---------- */
 
@@ -2306,26 +2344,44 @@ html {
 
 /* ---------- The list of sections, for a thumb ---------- */
 
-/* The bar is eight targets for a mouse and none for a finger. On a phone it
-   becomes one: touching the hairline opens this list, and the names are read
-   instead of aimed at. Hidden entirely where the bar does its own job. */
+/* На телефоне список открывает отдельная кнопка; полоска остается индикатором. */
 .page-sheet { display: none; }
 
 @media (max-width: 860px) {
-  /* Clicks come back to the bar — but to the bar itself, not to its slots:
-     43 by 4 is not a target. The strip that answers the touch is taller than
-     the hairline and invisible, so the bar still reads as a hairline. */
-  .page-progress {
+  .page-progress { pointer-events: none; }
+
+  .page-chapters {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 74px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--btn-border);
+    border-radius: 11px;
+    background: var(--card);
+    box-shadow: var(--card-shadow);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
     pointer-events: auto;
   }
 
-  .page-progress::after {
+  .page-chapters:focus-visible { outline: 2px solid var(--hse-blue); outline-offset: 2px; }
+  .page-progress-wait { top: 58px; }
+
+  /* Кнопка закреплена над главой. Первые строки заголовка обходят ее, а
+     остальные используют всю ширину: подпись не закрывает слова на узком экране. */
+  .viz-header h2::before {
     content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 24px;
+    float: right;
+    width: 86px;
+    height: 48px;
   }
 
   .page-progress-slot {
@@ -2440,5 +2496,132 @@ html.is-holding body {
    этом считается как обычно — прячется только картинка. */
 html.is-returning body {
   visibility: hidden;
+}
+
+/* При уменьшении движения вступления и заголовки стоят в потоке своей
+   главы. Позиции и трансформации карточек нужны только для их перелета;
+   оставленные здесь, они выносят заголовок за экран или закрепляют его над
+   другими главами. Переполнение страницы при этом не скрываем. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    touch-action: auto;
+    overscroll-behavior: auto;
+  }
+
+  body {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  .viz-section {
+    --lead-hold: 0px !important;
+  }
+
+  .viz-section .viz-lead {
+    position: static;
+    height: auto;
+    margin: 0;
+    transform: none;
+    opacity: 1 !important;
+    visibility: visible !important;
+    justify-content: flex-start;
+    will-change: auto;
+  }
+
+  .viz-section.viz-intro .viz-intro-hold {
+    display: contents;
+    height: auto;
+  }
+
+  .viz-section.viz-intro .viz-header {
+    position: static;
+    width: 100%;
+    transform: none;
+    opacity: 1;
+    will-change: auto;
+  }
+
+  .viz-section.viz-intro .viz-header > p {
+    max-height: none;
+    opacity: 1;
+  }
+
+  .viz-section.viz-intro .viz-body {
+    margin-top: 0;
+    transform: none;
+    opacity: 1;
+    will-change: auto;
+  }
+
+  .viz-section .col-right {
+    position: static;
+    top: auto;
+  }
+
+  .viz-section#area .viz-lead { gap: 16px; }
+  .viz-section#area .viz-lead-value { height: auto; opacity: 1; }
+
+  /* Все сравнения площади остаются в истории, но идут друг за другом без
+     закрепленной сцены и прокрутки, которая переключала ее состояния. */
+  #area .area-body { flex-direction: column; }
+  #area .area-stage,
+  #area .area-tell { position: static; height: auto; }
+  #area .area-run { display: none; }
+  #area .area-town {
+    position: relative;
+    height: clamp(240px, 40vw, 520px);
+    opacity: 1;
+    visibility: visible;
+  }
+  #area .area-steps {
+    position: static;
+    grid-template: 'title title' 'fields houses' 'question question' / minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+  #area .area-step-title { grid-area: title; }
+  #area .area-step-question { grid-area: question; }
+  #area .area-step-fields { grid-area: fields; }
+  #area .area-step-houses { grid-area: houses; }
+  #area .area-step,
+  #area .area-step-title,
+  #area .area-step-question,
+  #area .area-step-note {
+    max-height: none;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  #stadium .viz-header { opacity: 1; }
+  .viz-section#professions.viz-intro .viz-header > p { height: auto; }
+
+  /* «Космос» приносит свои правила поверх общих: снимем и их размещение
+     переходного экрана и заголовка, сохранив небо под содержимым главы. */
+  #space .viz-lead { position: static; }
+  #space .viz-lead-value,
+  #space .viz-header { transform: none; }
+  #space .viz-header,
+  #space .col-right { position: static; top: auto; }
+  #space .space-run { display: none; }
+
+  /* В финале больше не нужно место под прокрутку между состояниями. */
+  #each .viz-body { min-height: 0; }
+  #each .each-card { position: relative; top: auto; }
+  #each .each-card,
+  #each .each-hud,
+  #each .each-line,
+  #each .each-tile,
+  #each .each-turn { transition: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 860px) {
+  #area .area-steps {
+    grid-template: 'title' 'question' 'fields' 'houses' / minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  /* В обычном режиме копия заменяет свернувшийся подзаголовок. Здесь сам
+     подзаголовок остается на месте, поэтому повторять его не нужно. */
+  #professions .prof-lead-copy { display: none; }
 }
 

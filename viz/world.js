@@ -2148,7 +2148,9 @@ export function init(root) {
   const askLine = leadEl ? leadEl.querySelector('.world-ask-line') : null;
   let leadIs = 'ask';
   function leadShow(what) {
-    if (!phone.matches || !leadEl || !headEl || leadIs === what) return;
+    // При уменьшении движения заголовок остается на своем месте в документе,
+    // а переходному экрану не нужно парковаться над визуализацией.
+    if (still.matches || !phone.matches || !leadEl || !headEl || leadIs === what) return;
     leadIs = what;
     if (what === 'head') leadEl.replaceChildren(headEl);
     else {
@@ -2196,7 +2198,7 @@ export function init(root) {
     if (askLine) askLine.style.display = asking ? (PHONE ? 'block' : 'inline') : 'none';
     growSoon();
   }
-  if (PHONE) window.addEventListener('scroll', follow, { passive: true });
+  if (PHONE && !still.matches) window.addEventListener('scroll', follow, { passive: true });
 
   // The block stands under the lead-in while the question is asked and under
   // the heading once it is answered, and the two are not the same height. So

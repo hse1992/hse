@@ -98,6 +98,7 @@ export function init(root) {
   // разметка строится раньше, чем доходит до самой истории, поэтому
   // спрашивается он здесь, до всего остального.
   const phone = window.matchMedia('(max-width: 860px)');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Canvas has no CSS variables, so the palette is read once from the tokens —
   // read and not copied: a value written out here goes on being the old one
@@ -1085,6 +1086,7 @@ export function init(root) {
 
   // The crowd and the light come on the same way everything else does here.
   function tween(from, to, set) {
+    if (still) { set(to); return () => {}; }
     const dur = 620, t0 = performance.now();
     let frame = requestAnimationFrame(function run(now) {
       const raw = Math.min(1, Math.max(0, (now - t0) / dur));
@@ -1229,6 +1231,14 @@ export function init(root) {
   const townMap = mountTownMap($('townMap'), { fill: phone.matches, tall: phone.matches });
 
   function step(i) {
+    if (still) {
+      townMap.show(true);
+      showCrowd(true);
+      lightUp(true);
+      innerEl.classList.remove('off');
+      host.classList.remove('lead-gone');
+      return;
+    }
     const told = i < LAST;
     // На телефоне фигуры идут друг за другом, а не рядом: поле и пятиэтажка
     // в двух колонках на треть экрана — это две мелкие картинки вместо одной
@@ -1341,13 +1351,15 @@ export function init(root) {
       iconEls.forEach((el) => { el.style.maxWidth = `${Math.floor(width)}px`; });
     }
   }
-  onResize(stepsEl, fitFigures);
-  // На широком экране следим и за самими фигурами: их размер меняется вместе
-  // с переносом строк рядом. На телефоне — нет: там фигура растет, пока
-  // раскрывается ее клетка, и подгонка на каждом кадре этого роста
-  // перерисовывала бы картинки впустую. Клетку меряют по сцене.
-  if (!phone.matches) [fieldsStepEl, housesStepEl].forEach((el) => onResize(el, fitFigures));
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitFigures);
+  if (!still) {
+    onResize(stepsEl, fitFigures);
+    // На широком экране следим и за самими фигурами: их размер меняется вместе
+    // с переносом строк рядом. На телефоне — нет: там фигура растет, пока
+    // раскрывается ее клетка, и подгонка на каждом кадре этого роста
+    // перерисовывала бы картинки впустую. Клетку меряют по сцене.
+    if (!phone.matches) [fieldsStepEl, housesStepEl].forEach((el) => onResize(el, fitFigures));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitFigures);
+  }
 
   render('instant');
   paint();
@@ -1368,7 +1380,7 @@ export function init(root) {
   let ahead = () => 0;
   let behind = () => 0;
 
-  if (phone.matches) {
+  if (phone.matches && !still) {
     const stage = root.querySelector('.area-stage');
     let told = -1;
     let sceneProgress = null;
@@ -1482,7 +1494,7 @@ export function init(root) {
     // On a phone the scroll above tells the story, and the shell must not cut
     // in: it plays the last step once, right after init, and that would hand
     // the reader the calculator while the travel still says step one.
-    step: phone.matches ? () => {} : step,
+    step: phone.matches && !still ? () => {} : step,
     ahead: () => ahead(),
     behind: () => behind(),
     // The page opens this block — first time, or the reader has come back to

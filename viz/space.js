@@ -2024,7 +2024,7 @@ export function init(root) {
     skyWas = farK;
     skyAt = performance.now();
     paintSky();
-    if (narrow.matches) follow(true);
+    if (narrow.matches && !still) follow(true);
     else if (was >= 0) step(was);
     paint();
   }
@@ -2157,6 +2157,12 @@ export function init(root) {
     return box.top <= mid && box.bottom >= mid;
   };
   if (shotEl) shotEl.addEventListener('click', () => {
+    if (still) {
+      snapped = true;
+      shotEl.hidden = true;
+      root.dispatchEvent(new CustomEvent('story:flash', { bubbles: true }));
+      return;
+    }
     // На широком экране снимок — следующий такт, тот же, что от колеса:
     // блик на линзе, вспышка и финал в ней играют каркас и step().
     if (!narrow.matches) {
@@ -2325,9 +2331,9 @@ export function init(root) {
       if (same) return;
     }
     approach();
-    if (narrow.matches) follow();
+    if (narrow.matches && !still) follow();
   };
-  window.addEventListener('scroll', walked, { passive: true });
+  if (!still) window.addEventListener('scroll', walked, { passive: true });
   window.addEventListener('resize', walked);
   // Но прокрутки для прихода планеты мало, и на обоих экранах по-своему. На
   // широком странице во время открытия ехать некуда — карточку сажает такт, и
@@ -2338,12 +2344,12 @@ export function init(root) {
   // Каркас же меряет страницу в своем кадре, после раскладки, и посчитанное
   // кладет прямо в стиль секции. На эту запись и смотрим — она случается
   // каждый кадр, пока раздел на экране, и всегда по верной геометрии.
-  if (host) {
+  if (host && !still) {
     new MutationObserver(() => approach())
       .observe(host, { attributes: true, attributeFilter: ['style'] });
   }
   approach();
-  if (narrow.matches) follow(true);
+  if (narrow.matches && !still) follow(true);
 
   // How far the next step is: the same travel as follow() walks, read the
   // other way round.
@@ -2393,7 +2399,7 @@ export function init(root) {
   return {
     // On a phone the run tells the story and the shell does not: its one call,
     // with the last step, would be the end of it before it had begun.
-    step: narrow.matches ? () => {} : step,
+    step: narrow.matches && !still ? () => {} : step,
     open,
     ahead,
     behind,
