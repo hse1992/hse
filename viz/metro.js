@@ -452,8 +452,16 @@ export function init(root) {
         left: 50%;
         transform: translateX(-50%);
         top: 0;
-        height: 100%;
+        /* Свободное поле над дорогами позволяет увеличить рисунок, не
+           уменьшая холст и размер электробусов на самих дорогах. */
+        height: clamp(100px, min(9.5vw, 18vh), 140px);
         width: auto;
+      }
+
+      /* В узком окне компьютера немного сдвигаем автобус вправо, чтобы
+         стрелка от маленького значка по-прежнему помещалась перед ним. */
+      @media (min-width: 861px) and (max-width: 1100px) {
+        .metro-legend-bus { left: 54%; }
       }
 
       /* На телефоне большой электробус из легенды уходит. Он занимал треть
@@ -1402,10 +1410,10 @@ export function init(root) {
     $('legendArrow').setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
   }
 
-  // The picture of the bus moves with the width of the card, so its arrow is
-  // redrawn whenever the legend changes size — that also covers the moment the
-  // mode is switched and the layout has not settled yet.
+  // The arrow follows both the legend and the bus when either changes size,
+  // including when the mode is switched and the layout has not settled yet.
   onResize(busLegendEl, syncLegendSample);
+  onResize(legendBusEl, syncLegendSample);
 
   const cityEls = {};
   CITIES.forEach((c) => {

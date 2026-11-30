@@ -68,6 +68,20 @@ const CARD_STYLE = `<style>
     margin-top: calc(1em * (1 - var(--intro-body, 1)));
   }
 
+  /* На карточке подпись центрируется под словом и знаком, а при посадке
+     плавно возвращается к левому краю заголовка раздела. */
+  @media (min-width: 861px) {
+    .prof-lead-line {
+      display: block;
+      position: relative;
+      width: fit-content;
+      max-width: 100%;
+      left: calc((1 - var(--intro-body, 1)) * 50%);
+      transform: translateX(calc((var(--intro-body, 1) - 1) * 50%));
+      text-align: center;
+    }
+  }
+
   /* The patch under two words of the heading. Colour comes inline with the
      markup; what is left here is the shape of it. */
   .prof-accent {
@@ -175,7 +189,7 @@ export const meta = {
   // Что за стена под карточкой — приходит тем же тактом, которым логотип
   // раскрывает кольцо и впускает в него «не только»: одна мысль, одно
   // движение. Отдельного такта эта строка не просит — текст без картинки.
-  subtitle: `<span class="prof-lead intro-stage" data-stage="1" style="display: block">${LEAD}</span>`,
+  subtitle: `<span class="prof-lead intro-stage" data-stage="1" style="display: block"><span class="prof-lead-line">${LEAD}</span></span>`,
   intro: true,
   // У карточки со знаком своя композиция: ее размер не должен менять общий
   // масштаб обычных заголовков, когда каркас подбирает его под экран.

@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="styles/fonts.css" />
 <link rel="stylesheet" href="styles/tokens.css" />
 <!-- Версия обновляется вместе с общими стилями, чтобы браузер не держал старые. -->
-<link rel="stylesheet" href="styles/layout.css?v=7" />
+<link rel="stylesheet" href="styles/layout.css?v=8" />
 <script>
   // Страница перечитывается после смены раскладки (keep() в lib/stepper.js) и
   // сейчас поедет на место читателя. До того она спрятана — иначе мелькнула
@@ -137,12 +137,12 @@
 <script type="module">
   // Версии в адресах не дают старым подписям из кэша вернуться после
   // обновления страницы. При изменении файла меняется и его v.
-  import * as metro from './viz/metro.js?v=2';
+  import * as metro from './viz/metro.js?v=3';
   import * as stadium from './viz/stadium.js?v=2';
   import * as world from './viz/world.js?v=5';
   import * as area from './viz/area.js?v=3';
   import * as study from './viz/study.js?v=1';
-  import * as professions from './viz/professions.js?v=7';
+  import * as professions from './viz/professions.js?v=8';
   // Две дальние главы грузятся не со страницей, а по требованию: их код —
   // треть всего, что телефон качает до кнопки «Начать», а нужен он
   // главами позже. При старте каркасу хватает их метаданных (заголовки,
@@ -153,12 +153,12 @@
   import { meta as eachMeta } from './viz/each.meta.js';
   const space = { meta: spaceMeta, load: () => import('./viz/space.js?v=5') };
   const each = { meta: eachMeta, load: () => import('./viz/each.js?v=12') };
-  import { mountProgress, introRunner, mountTitleMark, mountWindowSize } from './lib/page.js?v=1';
+  import { mountProgress, introRunner, mountTitleMark, mountWindowSize } from './lib/page.js?v=2';
   import { nameSwitches } from './lib/ui.js';
   // Сверяем версию данных до сборки страницы. Старый файл без этого экспорта
   // или с другим номером запускает восстановление из кэша через <head>.
   import { DATA_REVISION } from './data/hse.js';
-  import { mountStepper } from './lib/stepper.js?v=3';
+  import { mountStepper } from './lib/stepper.js?v=4';
   import { bindShortWords, keepBound } from './lib/typo.js';
 
   // Every visualisation on the page, in the order it appears.
@@ -399,8 +399,7 @@
 
   const progress = mountProgress(
     MODULES.map((mod) => mod.meta.title),
-    // A name short enough to stand in the strip at the top of a phone, where
-    // the whole heading would not fit — see meta.short in CLAUDE.md.
+    // Короткие имена нужны в сообщениях о загрузке и ошибке.
     MODULES.map((mod) => mod.meta.short || '')
   );
   mountTitleMark();
