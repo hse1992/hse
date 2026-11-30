@@ -110,13 +110,16 @@ button { font-family: inherit; }
 }
 
 @media (min-width: 861px) {
-  .page-progress:focus-within .page-progress-slot:enabled .page-progress-name { opacity: 1; }
+  /* Показываем все названия при клавиатурном фокусе, но не после клика
+     мышью: кнопка может сохранить обычный фокус, когда указатель ушел. */
+  .page-progress:has(.page-progress-slot:focus-visible) .page-progress-slot:enabled .page-progress-name { opacity: 1; }
   .page-progress-slot:focus-visible .page-progress-name {
     z-index: 2;
     max-width: none;
     overflow: visible;
     background: var(--hint-veil);
     color: var(--text);
+    opacity: 1;
   }
 }
 

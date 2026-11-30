@@ -510,7 +510,7 @@ export function init(root) {
             <div class="each-you">Это ты</div>
             <div class="each-why">Потому что для Вышки важен каждый</div>
           </div>
-          <a class="each-meeting" data-el="meeting" href="https://www.hse.ru/announcements/" target="_blank" rel="noopener" aria-hidden="true" inert tabindex="-1"><span class="each-meeting-label">Выбрать встречу в Вышке</span></a>
+          <a class="each-meeting" data-el="meeting" href="https://www.hse.ru/announcements/" target="_blank" rel="noopener" aria-hidden="true" inert tabindex="-1"><span class="each-meeting-label">Встретиться в Вышке</span></a>
         </div>
       </div>
     </div>
