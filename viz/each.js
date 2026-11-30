@@ -434,12 +434,22 @@ export function init(root) {
           top: 50%;
           z-index: 2;
           padding: 0 16px;
+          /* The highlight has vertical padding, so the lines need more room. */
+          font-size: clamp(1.25rem, 3.6vw, 2.25rem);
+          line-height: 1.5;
           text-align: center;
           transform: translateY(calc(-50% + 12px));
         }
 
         .each-stage .each-turn.is-on {
           transform: translateY(-50%);
+        }
+
+        /* Keep the highlighted phrase together when it fits; on narrow
+           screens it can wrap inside its own rounded background. */
+        .each-stage .each-turn .each-mark {
+          display: inline-block;
+          max-width: 100%;
         }
 
         .each-card {
@@ -452,7 +462,7 @@ export function init(root) {
 
         .each-you { font-size: 1.375rem; }
         .each-why { font-size: 0.9375rem; }
-        .each-meeting { min-height: 48px; margin-top: 24px; padding: 12px 18px; font-size: 16px; line-height: 22px; }
+        .each-meeting { min-height: 48px; margin-top: 48px; padding: 12px 18px; font-size: 16px; line-height: 22px; }
         .each-scene.each-ending { overflow-x: clip; overflow-y: visible; }
 
         /* The shot stays a shot on a phone too: the corners of the viewfinder

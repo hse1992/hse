@@ -242,8 +242,8 @@ const LEAD_STYLE = `<style>
   }
 
   /* The turn of the screen, and it is given room: the answer should not
-     read as the next line of the heading. Like the question before it, the
-     figure both comes and goes — the year takes its place. */
+     read as the next line of the heading. The year that follows keeps the
+     answer in view. */
   .study-lead-answer {
     display: block;
     margin-top: 1.8em;
@@ -261,11 +261,24 @@ const LEAD_STYLE = `<style>
     color: var(--text-secondary);
   }
 
-  /* The year the figure lands on, in the place the figure has just left. */
+  /* The year follows the figure and completes the thought. */
   .study-lead-then {
     display: block;
     margin-top: 1.8em;
     opacity: calc(var(--lead-stage-4, 1) * 2 - 1);
+  }
+
+  /* На широком экране ответ и год делят ячейку, а ушедшая шкала по-прежнему
+     держит место под ней. Разводим обе коробки в эту свободную область,
+     не меняя высоту экрана и положение предыдущих тактов. Высота карточки
+     берется из той же мерки, что и на телефоне. */
+  @media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+    #study .viz-lead {
+      --wide-swap: calc(0.6 * var(--lead-stage-4, 0) * (var(--then-h, 0px) + 16px));
+    }
+    .study-lead-answer { opacity: calc(var(--lead-stage-3, 1) * 2 - 1); }
+    .study-lead-beat-answer { transform: translateY(calc(-1 * var(--wide-swap))); }
+    .study-lead-beat-then { transform: translateY(var(--wide-swap)); }
   }
 
   /* ---------- The mark the reader puts down ---------- */
@@ -899,10 +912,8 @@ export const meta = {
       +   '</span>'
       +   '<span class="study-lead-say">потребуется, чтобы последовательно обучиться на каждой из них</span>'
       + '</span></span>'
-      // The figure gives way to the year it lands on, in the same place: one
-      // thought turning into the next, not two standing side by side. На
-      // телефоне — не уступает: ответ остается наверху, а год встает под ним,
-      // см. .study-lead-beat-then ниже.
+      // The answer stays above the year it leads to: one thought completed on
+      // the next beat, with both parts visible together.
       + '<span class="study-lead-beat study-lead-beat-then intro-stage" data-stage="4"><span class="study-lead-then">'
       +   `<span class="study-lead-card">${LEAD_CARD}</span>`
       + '</span></span></span>'
@@ -1557,8 +1568,8 @@ export function init(root) {
   }
 
   // ---------- Ответ и год на одном экране ----------
-  // На телефоне ответ остается, когда приходит карточка года, и они стоят
-  // друг под другом — а в раскладке лежат в одной ячейке коробки подмены,
+  // Ответ остается, когда приходит карточка года, и они стоят друг под
+  // другом — а в раскладке лежат в одной ячейке коробки подмены,
   // наложенные. Чтобы развести их, стилям нужны две высоты, и спросить их
   // можно только здесь: коробка, чей такт не пришел, закрыта каркасом, и
   // своей высоты у нее нет — есть высота содержимого.
