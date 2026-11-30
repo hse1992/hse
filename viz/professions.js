@@ -49,7 +49,7 @@ const mark = (text) =>
 
 // Строка под заголовком раздела. На телефоне она же встает заголовком над
 // списком, когда карточка садится (см. leadCopy в init).
-const LEAD = `${mark(`${nf(KINDS_TOTAL)} ${plural(KINDS_TOTAL, 'специализация', 'специализации', 'специализаций')}`)}, где раскроется любой талант. Укрупненно из них можно выделить ${mark(`${PROFESSIONS.length} профессии`)}`;
+const LEAD = `${mark(`${nf(KINDS_TOTAL)} ${plural(KINDS_TOTAL, 'специализация', 'специализации', 'специализаций')}`)}, где раскрываются таланты. Укрупненно из них можно выделить ${mark(`${PROFESSIONS.length} профессии`)}`;
 
 // The styles of the card itself travel with the heading, not with the block:
 // the shell draws the heading and the line under it several beats before the

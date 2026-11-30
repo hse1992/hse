@@ -375,16 +375,18 @@ export function init(root) {
         justify-content: center;
         width: max-content;
         max-width: 100%;
-        min-height: 50px;
+        min-height: 56px;
         margin: 82px auto 0;
-        padding: 12px 24px;
-        border-radius: var(--r-btn);
+        padding: 14px 32px;
+        border: 1px solid var(--hse-blue);
+        border-radius: 999px;
         color: var(--card);
-        background: var(--hse-blue);
-        font-family: 'HSE Sans', sans-serif;
-        font-size: 17px;
+        background: linear-gradient(120deg, var(--hse-blue), var(--brand-blue));
+        box-shadow: 0 6px 16px var(--header-glow-soft);
+        font-family: inherit;
+        font-size: 1.0625rem;
         font-weight: 600;
-        line-height: 23px;
+        line-height: normal;
         text-decoration: none;
         opacity: 0;
         visibility: hidden;
@@ -408,8 +410,8 @@ export function init(root) {
       @media (hover: hover) {
         .each-meeting:hover {
           color: var(--card);
-          background: var(--brand-blue);
-          background: color-mix(in srgb, var(--hse-blue) 65%, var(--link-hover));
+          background: linear-gradient(120deg, var(--hse-blue-deep), var(--hse-blue));
+          border-color: var(--hse-blue-deep);
         }
       }
       .each-meeting:active { color: var(--card); background: var(--hse-blue-deep); }
@@ -462,7 +464,7 @@ export function init(root) {
 
         .each-you { font-size: 1.375rem; }
         .each-why { font-size: 0.9375rem; }
-        .each-meeting { min-height: 48px; margin-top: 48px; padding: 12px 18px; font-size: 16px; line-height: 22px; }
+        .each-meeting { min-height: 52px; margin-top: 48px; padding: 12px 20px; font-size: 1rem; }
         .each-scene.each-ending { overflow-x: clip; overflow-y: visible; }
 
         /* The shot stays a shot on a phone too: the corners of the viewfinder

@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="styles/fonts.css" />
 <link rel="stylesheet" href="styles/tokens.css" />
 <!-- Версия обновляется вместе с общими стилями, чтобы браузер не держал старые. -->
-<link rel="stylesheet" href="styles/layout.css?v=6" />
+<link rel="stylesheet" href="styles/layout.css?v=7" />
 <script>
   // Страница перечитывается после смены раскладки (keep() в lib/stepper.js) и
   // сейчас поедет на место читателя. До того она спрятана — иначе мелькнула
@@ -94,7 +94,7 @@
            движение колеса, — к началу первого раздела, общим ходом страницы.
            Стоит внутри шапки: шапку каркас выключает (inert), только когда
            читатель с титульного экрана ушел, — пока он на нем, кнопка живая. -->
-      <button type="button" class="btn cover-start" data-el="coverStart">Начать<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4.5 L12 17" /><path d="M6.5 11.5 L12 17.5 L17.5 11.5" /></svg></button>
+      <button type="button" class="btn cover-start" data-el="coverStart">Начать</button>
     </div>
 
     <!-- Nudge to scroll: fades out as soon as the reader does. -->
@@ -142,7 +142,7 @@
   import * as world from './viz/world.js?v=5';
   import * as area from './viz/area.js?v=3';
   import * as study from './viz/study.js?v=1';
-  import * as professions from './viz/professions.js?v=6';
+  import * as professions from './viz/professions.js?v=7';
   // Две дальние главы грузятся не со страницей, а по требованию: их код —
   // треть всего, что телефон качает до кнопки «Начать», а нужен он
   // главами позже. При старте каркасу хватает их метаданных (заголовки,
@@ -152,7 +152,7 @@
   import { meta as spaceMeta } from './viz/space.meta.js';
   import { meta as eachMeta } from './viz/each.meta.js';
   const space = { meta: spaceMeta, load: () => import('./viz/space.js?v=5') };
-  const each = { meta: eachMeta, load: () => import('./viz/each.js?v=11') };
+  const each = { meta: eachMeta, load: () => import('./viz/each.js?v=12') };
   import { mountProgress, introRunner, mountTitleMark, mountWindowSize } from './lib/page.js?v=1';
   import { nameSwitches } from './lib/ui.js';
   // Сверяем версию данных до сборки страницы. Старый файл без этого экспорта
