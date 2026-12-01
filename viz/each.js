@@ -9,6 +9,8 @@ import { CITIES, LYCEUM, STAFF, STUDENTS, FOREIGN, FOREIGN_ROUND, HSE_TOTAL, ADM
 import { COUNTRIES } from '../data/countries.js';
 import { REPRESENTATIONS } from '../data/representations.js';
 import { ORBIT_KM, INCLINE, SATELLITES } from '../data/satellites.js';
+import { BUILDINGS } from '../data/buildings.js';
+import { PROGRAMS_TOTAL } from '../data/study.js';
 import { nf, dec, plural } from '../lib/format.js';
 import { onResize } from '../lib/ui.js';
 import { meta } from './each.meta.js';
@@ -16,12 +18,8 @@ import { meta } from './each.meta.js';
 // The teaching part of the floor area — data/hse.js keeps it campus by campus.
 const AREA_STUDY = CITIES.reduce((n, c) => n + c.areaStudy, 0);
 
-// Figures the page has already shown. Each of them is counted in the section
-// that earned it, and a module knows nothing about its neighbours — so they
-// are quoted here by hand rather than imported. If a section ever changes its
-// answer, its line below has to change with it.
-const BUILDINGS = 196;      // buildings — the floor area section
-const PROGRAMS = 329;       // programmes — the studies section
+// The same programme count as the study section.
+const PROGRAMS = PROGRAMS_TOTAL;
 
 // Подпись у нижнего края кадра — не дата съемки, а название доски показателей.
 const PRINT = 'Вышка в цифрах';
@@ -256,21 +254,25 @@ export function init(root) {
         transform: none;
       }
 
-      /* The question does not live in the white field at all: it takes the
-         place of the heading of the section. It is laid over the heading
-         instead of swapped into the flow, so the header keeps its height and
-         nothing underneath it moves. */
+      /* The question shares the heading's grid cell. Both reserve their full
+         height from the first beat, including any wrapped lines, so the card
+         below stays in place when the question appears. */
       @media (min-width: 861px) {
         .each-scene .viz-header {
           position: relative;
-          /* And room for two lines of it is held from the first beat, before
-             there is anything to show. The question is long enough to need
-             them at any width, and it is laid over the heading rather than
-             put in its place — so nothing in the flow grows when it arrives,
-             and without room held here its second line would come down onto
-             the card. Held from the start the board never moves under it;
-             added on arrival, the whole board would re-pack mid-sentence. */
-          min-height: calc(2.12 * clamp(1.125rem, 3.3vw, 2.25rem));
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .each-scene .viz-header > h2,
+        .each-scene .viz-header > .each-turn {
+          grid-area: 1 / 1;
+        }
+
+        .each-scene .viz-header > p:empty { display: none; }
+
+        .each-scene .viz-header > .each-turn {
+          position: relative;
         }
       }
 
@@ -279,13 +281,11 @@ export function init(root) {
         left: 0;
         right: 0;
         top: 0;
-        /* Larger than the heading it replaces — it has to be the one thing on
-           the screen that is read. It runs to two lines, and the size gives
-           way on a narrow window so that it stays at two and never reaches
-           the card underneath. */
+        /* Larger than the heading it replaces: it is the one thing on the
+           screen to read. Leave room between lines for the highlight. */
         font-size: clamp(1.125rem, 3.3vw, 2.25rem);
         font-weight: 700;
-        line-height: 1.06;
+        line-height: 1.36;
         letter-spacing: -0.02em;
         color: var(--text);
         opacity: 0;
@@ -303,12 +303,12 @@ export function init(root) {
       /* What the whole screen turns on, picked out the way the page picks out
          a figure that matters — and in the colour the answer arrives in. */
       .each-mark {
+        display: inline-block;
+        max-width: 100%;
         padding: 0.06em 0.26em;
         border-radius: 0.22em;
         background: var(--hse-blue);
         color: var(--card);
-        box-decoration-break: clone;
-        -webkit-box-decoration-break: clone;
       }
 
       /* The answer, along the bottom edge of the white field. */
@@ -445,13 +445,6 @@ export function init(root) {
 
         .each-stage .each-turn.is-on {
           transform: translateY(-50%);
-        }
-
-        /* Keep the highlighted phrase together when it fits; on narrow
-           screens it can wrap inside its own rounded background. */
-        .each-stage .each-turn .each-mark {
-          display: inline-block;
-          max-width: 100%;
         }
 
         .each-card {

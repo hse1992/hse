@@ -4,15 +4,10 @@ import { CITIES, AREA_TOTAL, STUDENTS, STAFF } from '../data/hse.js';
 import { nf, plural } from '../lib/format.js';
 import { mountCanvas, onResize, sizeCanvas, stepAhead } from '../lib/ui.js';
 import { mountTownMap } from '../lib/town-map.js';
+import { BUILDINGS } from '../data/buildings.js';
+import { meta } from './area.meta.js';
 
-// Сколько у блока тактов, решает ширина: на телефоне фигуры идут по одной на
-// экран, и порядок там свой. Спрашивается один раз, до meta, — число шагов
-// каркас читает при сборке страницы.
-const PHONE = window.matchMedia('(max-width: 860px)').matches;
-
-// Facts about the buildings themselves — they live here, not in data/hse.js,
-// which only knows about the university.
-const BUILDINGS = 196;
+export { meta };
 
 // Two metrics the first switch flips between; `field` is the key in data/hse.js.
 const METRICS = [
@@ -43,42 +38,6 @@ const UNITS = [
     ratio: 1.55                 // two entrances wide, five floors high
   }
 ];
-
-export const meta = {
-  id: 'area',
-  // Short enough for the strip at the top of a phone — see meta.short in CLAUDE.md.
-  short: 'Здания',
-  // The reader arrives straight from the arena, so the section opens with a
-  // screen of its own: the stadium the university has not got, and the town
-  // its buildings make instead. Обе строки приходят разом — вторая только
-  // договаривала первую, и такт на нее был тактом без картинки. It does not
-  // leave — it goes up to the top of the section and stays there while the
-  // rest is told under it.
-  lead: {
-    exit: 'top',
-    // Goes up in the same beat as the map of the town comes up under it:
-    // parking alone would be a beat with nothing new on the screen.
-    together: true,
-    value: 'Для расположения всех студентов и сотрудников у Вышки нет своего стадиона <span class="area-soon">(пока)</span>',
-    text: `<span class="area-lead-line" style="display: block">Но есть <span class="area-mark">${nf(BUILDINGS)} ${plural(BUILDINGS, 'здание', 'здания', 'зданий')}</span>. А это уже целый город</span>`
-  },
-  title: 'В тесноте да не в обиде',
-  subtitle: 'На сколько это много?',
-  intro: true,
-  // Steps: the map of the town; the heading with the area of its buildings и
-  // сразу поля, в которых она измерена; пятиэтажки с вопросом, который обе
-  // цифры поднимают; ответ под каждой из них; и сама визуализация. Заголовок
-  // без картинки и вопрос без картинки были тактами, на которых прибавлялась
-  // одна строка, — теперь они приходят вместе с тем, о чем говорят. На
-  // телефоне фигуры идут по одной на экран, и вопрос стоит до них, так что
-  // тактов там больше: там ответ приходит под каждой фигурой отдельно, на том
-  // же экране, где она стоит.
-  steps: PHONE ? 7 : 5,
-  opensOnStep: true,
-  // The area the block ends on flies into the lead-in of the studies, where it
-  // turns into the number of programmes those buildings are there for.
-  handoff: 'area'
-};
 
 // How many whole pitches the whole university comes to — the figure the first
 // step of the scene is about.
