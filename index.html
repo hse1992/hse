@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="styles/fonts.css" />
 <link rel="stylesheet" href="styles/tokens.css" />
 <!-- Версия обновляется вместе с общими стилями, чтобы браузер не держал старые. -->
-<link rel="stylesheet" href="styles/layout.css?v=11" />
+<link rel="stylesheet" href="styles/layout.css?v=12" />
 <script>
   // Страница перечитывается после смены раскладки (keep() в lib/stepper.js) и
   // сейчас поедет на место читателя. До того она спрятана — иначе мелькнула
@@ -195,19 +195,19 @@
   import { meta as professionsMeta } from './viz/professions.meta.js';
   import { meta as spaceMeta } from './viz/space.meta.js';
   import { meta as eachMeta } from './viz/each.meta.js';
-  import { mountProgress, introRunner, mountTitleMark, mountWindowSize } from './lib/page.js?v=3';
+  import { mountProgress, introRunner, mountTitleMark, mountWindowSize } from './lib/page.js?v=4';
   import { nameSwitches } from './lib/ui.js';
   // Сверяем версию данных до сборки страницы. Старый файл без этого экспорта
   // или с другим номером запускает восстановление из кэша через <head>.
   import { DATA_REVISION } from './data/hse.js';
-  import { mountStepper } from './lib/stepper.js?v=5';
+  import { mountStepper } from './lib/stepper.js?v=6';
   import { bindShortWords, keepBound } from './lib/typo.js';
 
   const area = { meta: areaMeta, load: () => import('./viz/area.js?v=4') };
   const study = { meta: studyMeta, load: () => import('./viz/study.js?v=2') };
   const professions = { meta: professionsMeta, load: () => import('./viz/professions.js?v=9') };
   const space = { meta: spaceMeta, load: () => import('./viz/space.js?v=5') };
-  const each = { meta: eachMeta, load: () => import('./viz/each.js?v=14') };
+  const each = { meta: eachMeta, load: () => import('./viz/each.js?v=15') };
 
   // Every visualisation on the page, in the order it appears.
   // To add one: write viz/<name>.js, import it, append it here.

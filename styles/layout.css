@@ -726,13 +726,9 @@ button { font-family: inherit; }
   display: none;
 }
 
-/* Палец — не курсор: цель меньше 24 пикселей по стороне на телефоне не
-   годится, см. конец файла. */
+/* На телефоне эта команда доступна в оглавлении и не лежит поверх сцены. */
 @media (max-width: 860px) {
-  .page-replay {
-    padding: 10px 16px;
-    font-size: 0.875rem;
-  }
+  .page-replay { display: none; }
 }
 
 /* Put there by lib/page.js when the reader has been still long enough. */
@@ -2435,6 +2431,10 @@ html {
     padding: 13px 12px;
     border-radius: 10px;
   }
+
+  .page-sheet-row[hidden] { display: none; }
+
+  .page-sheet-replay { color: var(--hse-blue); }
 
   .page-sheet-row[aria-current] {
     background: var(--bg);

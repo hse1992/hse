@@ -125,6 +125,9 @@ export function init(root) {
       /* The finished caption and its link may extend below the original
          picture. The rest of the scene keeps its original clipping. */
       .each-stage.is-shaping { overflow: visible; }
+      /* Прозрачные числа остаются на сцене после анимации, но не должны
+         перехватывать нажатия на финальную кнопку. */
+      .each-stage.is-shaping .each-tile:not(.each-sum) { pointer-events: none; }
       .each-scene.each-ending {
         overflow: visible;
         margin-bottom: var(--each-tail, 0px);
