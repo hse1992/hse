@@ -1674,6 +1674,11 @@ html {
   transition: opacity 260ms ease;
 }
 
+@media (max-width: 860px) {
+  /* Опускаем обе строки подвала, не меняя положение финальной кнопки. */
+  .page-footer .page-end { margin-top: 32px; }
+}
+
 /* Финал еще складывает единицу — кнопки подождут его (index.html). Место
    они держат: подвал не прыгает, когда они приходят. */
 .page-end.is-waiting {
