@@ -177,9 +177,6 @@
          копирайта, и страница не заканчивалась, а обрывалась. -->
     <div class="page-end">
       <button type="button" class="btn page-end-act" data-el="again">Прочитать сначала</button>
-      <button type="button" class="btn page-end-act" data-el="share" hidden>Поделиться</button>
-      <!-- Что сделала кнопка — вслух, для экранного диктора. -->
-      <span class="sr-only" role="status" data-el="shareSaid"></span>
     </div>
     <a href="https://data.hse.ru" target="_blank" rel="noopener">© Дирекция по аналитике и управлению данными НИУ ВШЭ</a>
   </footer>
@@ -210,7 +207,7 @@
   const study = { meta: studyMeta, load: () => import('./viz/study.js?v=2') };
   const professions = { meta: professionsMeta, load: () => import('./viz/professions.js?v=9') };
   const space = { meta: spaceMeta, load: () => import('./viz/space.js?v=5') };
-  const each = { meta: eachMeta, load: () => import('./viz/each.js?v=13') };
+  const each = { meta: eachMeta, load: () => import('./viz/each.js?v=14') };
 
   // Every visualisation on the page, in the order it appears.
   // To add one: write viz/<name>.js, import it, append it here.
@@ -592,83 +589,6 @@
     if (on) endCap = setTimeout(() => endWait(false), 6000);
   };
   document.addEventListener('story:turning', (e) => endWait(!!(e.detail && e.detail.on)));
-
-  // «Поделиться» показывается только там, где ему есть чем поделиться:
-  // у автономной копии адрес вида file:// , и слать его некому.
-  //
-  // Делимся адресом страницы из <link rel="canonical">, а не тем, что в
-  // строке адреса: там бывает ?debug, якорь раздела или адрес стенда, и
-  // превью у такой ссылки чужое или никакое.
-  //
-  // Сначала — системное окно «Поделиться» (телефоны, Safari, Chrome на
-  // Windows). Отмена в нем — это ответ читателя, а не поломка: молчим. Окно,
-  // которое не открылось по другой причине, и браузер без такого окна —
-  // копируем ссылку. «Ссылка скопирована» говорим только когда она правда
-  // в буфере.
-  const share = document.querySelector('[data-el="share"]');
-  const said = document.querySelector('[data-el="shareSaid"]');
-  const canonical = document.querySelector('link[rel="canonical"]');
-  const link = canonical ? canonical.href : location.origin + location.pathname;
-  const what = { title: document.title, url: link };
-  const sheet = !!navigator.share
-    && (!navigator.canShare || navigator.canShare(what));
-  const canCopy = !!(navigator.clipboard && navigator.clipboard.writeText)
-    || !!(document.queryCommandSupported && document.queryCommandSupported('copy'));
-
-  // Буфер обмена: обычный способ, а где его нет или он отказал (старый
-  // Safari, страница без https) — старый, через выделенное поле.
-  const copy = async (text) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch (err) { /* пробуем по-старому */ }
-    const field = document.createElement('textarea');
-    field.value = text;
-    field.setAttribute('readonly', '');
-    field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
-    document.body.appendChild(field);
-    field.select();
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
-    field.remove();
-    share.focus({ preventScroll: true });
-    return ok;
-  };
-
-  if (share && location.protocol !== 'file:' && (sheet || canCopy)) {
-    share.hidden = false;
-    const label = share.textContent;
-    let busy = false;
-    let back = 0;
-    const tell = (text) => {
-      clearTimeout(back);
-      share.textContent = text;
-      if (said) said.textContent = text;
-      back = setTimeout(() => {
-        share.textContent = label;
-        if (said) said.textContent = '';
-      }, 2000);
-    };
-    share.addEventListener('click', async () => {
-      // Второе нажатие, пока окно открыто, браузер считает ошибкой.
-      if (busy) return;
-      busy = true;
-      try {
-        if (sheet) {
-          try {
-            await navigator.share(what);
-            return;
-          } catch (err) {
-            if (err && err.name === 'AbortError') return;   // передумал
-            // Окно не открылось — значит, копируем.
-          }
-        }
-        if (canCopy && await copy(link)) tell('Ссылка скопирована');
-      } finally {
-        busy = false;
-      }
-    });
-  }
 
   // Dev-only: numbers on screen for walking the page on a real phone.
   if (location.search.includes('debug')) import('./tools/debug-hud.js').catch(() => {});

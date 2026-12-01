@@ -291,6 +291,7 @@ export function init(root) {
         opacity: 0;
         transform: translateY(12px);
         transition: opacity 620ms ease,
+                    top 620ms cubic-bezier(0.33, 1, 0.68, 1),
                     transform 620ms cubic-bezier(0.33, 1, 0.68, 1);
         pointer-events: none;
       }
@@ -435,7 +436,7 @@ export function init(root) {
         .each-stage .each-turn {
           top: 50%;
           z-index: 2;
-          padding: 0 16px;
+          padding: 0;
           /* The highlight has vertical padding, so the lines need more room. */
           font-size: clamp(1.25rem, 3.6vw, 2.25rem);
           line-height: 1.5;
@@ -445,6 +446,13 @@ export function init(root) {
 
         .each-stage .each-turn.is-on {
           transform: translateY(-50%);
+        }
+
+        /* В финале вопрос остается над единицей, а не поверх нее. */
+        .each-stage.is-shaping .each-turn,
+        .each-stage.is-shaping .each-turn.is-on {
+          top: 0;
+          transform: none;
         }
 
         .each-card {
@@ -487,6 +495,22 @@ export function init(root) {
          resulting height before placing the figures. */
       @media (max-width: 360px) {
         .each-meta.tl { max-width: calc(50% - 30px); white-space: normal; }
+        .each-stage .each-turn { font-size: clamp(1.125rem, 5.8vw, 1.25rem); }
+      }
+
+      @media (prefers-reduced-motion: reduce) and (max-width: 860px) {
+        /* Шапка снимка уже уступила место вопросу, но ее заголовок по-прежнему
+           доступен диктору и не занимает место над финальной композицией. */
+        .each-scene.each-hushed .viz-header {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          margin: 0;
+          padding: 0;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
       }
     </style>
 
@@ -524,7 +548,7 @@ export function init(root) {
 
   const turn = document.createElement('div');
   turn.className = 'each-turn';
-  if (still) turn.setAttribute('aria-hidden', 'true');
+  turn.setAttribute('aria-hidden', 'true');
   turn.innerHTML = 'Но несмотря на весь масштаб Вышки и количество показателей, есть '
     + '<span class="each-mark">одна самая главная цифра</span>';
   // On a wide screen the question comes up in the place of the heading. On a
@@ -532,8 +556,8 @@ export function init(root) {
   // is long gone by the time the question is due — so there it belongs to the
   // board, inside the card.
   const header = host.querySelector('.viz-header');
-  const seat = narrow.matches ? stage : header;
-  if (seat) seat.appendChild(turn);
+  if (narrow.matches) stage.prepend(turn);
+  else if (header) header.appendChild(turn);
 
   const tiles = FIGURES.map((f) => {
     const el = document.createElement('div');
@@ -594,7 +618,10 @@ export function init(root) {
   // ---------- The lines ----------
   const lines = { turn, end: $('end') };
   const say = (name) => {
-    Object.keys(lines).forEach((k) => lines[k].classList.toggle('is-on', k === name));
+    const showTurn = name === 'turn' || name === 'end';
+    turn.classList.toggle('is-on', showTurn);
+    turn.setAttribute('aria-hidden', String(!showTurn));
+    lines.end.classList.toggle('is-on', name === 'end');
     if (name === 'end') lines.end.removeAttribute('aria-hidden');
     else lines.end.setAttribute('aria-hidden', 'true');
   };
@@ -853,6 +880,10 @@ export function init(root) {
         const room = Math.max(0, stageTop + top - headerBottom - 6);
         top -= Math.min(room, Math.max(0, bottom - vh + 8));
       }
+
+      // Заголовок остается видимым и на последнем такте. На узком экране
+      // сначала отдаем ему место, а единицу и подписи ставим под ним.
+      top = Math.max(top, turn.offsetHeight + 16);
     }
 
     const seat = { cx: big[0].cx, cy: top + numH / 2, h: numH, num: big[0].num };
@@ -1201,12 +1232,8 @@ export function init(root) {
   // turn comes back to — running the whole thing again would take the answer
   // off the screen and make the reader sit through it to get it back.
   function settled() {
-    // Asked for less movement, the reader is shown the state the block ends
-    // in and nothing else — so this one screen is the whole section for them,
-    // and the heading has to stay on it. Played out, the heading has already
-    // said its piece and given way to the question, and the last composition
-    // is the one and the two lines under it.
-    hush(!still);
+    // Вопрос остается над единицей и при восстановлении прочитанного финала.
+    hush(true);
     photo(false);
     paint(true);
     endAt(L.endTop);
@@ -1228,10 +1255,8 @@ export function init(root) {
     lines.end.classList.remove('is-immediate');
     turning(true);
 
-    // On a wide screen the question stands where the heading was and can stay
-    // until it is answered. On a phone it is said over the board itself, in
-    // the middle of the card — exactly where the one is about to stand.
-    say(narrow.matches ? null : 'turn');
+    // Вопрос остается на экране, а на телефоне поднимается над единицей.
+    say('turn');
 
     // Nothing of the photograph survives the turn: the corners of the
     // viewfinder, the caption along its edges and the print itself all go
@@ -1430,6 +1455,7 @@ export function init(root) {
   }
 
   onResize(stage, () => { relayout(); replay(); });
+  onResize(turn, () => { relayout(); replay(); });
   onResize($('answer'), () => { relayout(); replay(); });
   onResize(meeting, () => { relayout(); replay(); });
 
